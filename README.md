@@ -4,72 +4,42 @@
 [![rank](https://make.fun/badge/best-escape-room-game-20261221-1600/zbchen321-cpu/Lantern-archive-escape/rank.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600)
 [![reward](https://make.fun/badge/best-escape-room-game-20261221-1600/zbchen321-cpu/Lantern-archive-escape/reward.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600)
 
-**The Lantern Archive** — a one-room escape game. You are locked in a
-moonlit astronomy archive whose door is sealed by three locks: a silver
-keyhole, a four-digit keypad, and a symbol dial. Everything you need is
-in the room, and the clue is hidden in plain sight: the star chart on
-the wall carries the survey year and three circled signs. Search the
-fern, open the drawer, wind the little planets, and escape before dawn.
+**The Lantern Archive** — a one-room escape game. Moonlight, hanging lanterns, a star chart that remembers too much, and an archive door sealed by three locks: a silver key, a four-digit keypad, and a dial of celestial signs. Everything you need is in plain sight; the dawn is on the other side.
 
-The whole game is one static HTML file — canvas art drawn in code,
-synthesized WebAudio sound, a working inventory, three-tier hints, and
-not a single network request. It plays offline in a desktop browser,
-with a touch panel on small screens.
+![The room](screenshots/01-the-room.png)
 
 ## Run it
 
+Open `game/index.html` in any desktop browser. It plays fully offline — one static file, no network requests, no assets to load. To build the make.fun entry dossier instead:
+
 ```sh
-open game/index.html        # just play it in a browser
-mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   # build the dossier
+node main.ts
 ```
 
 ## How to play
 
-- **Mouse**: click objects to search and use them. Click an inventory
-  item to select it, then click where it belongs.
-- **Keyboard**: digits and Backspace in the keypad, `1` `2` `3` turn
-  the dial wheels, `Enter` turns the bolt, `Esc` closes a panel,
-  `H` shows a hint (three tiers, from nudge to exact move), `M` mutes,
-  `R` restarts after escaping.
-- **Touch**: on small screens a labelled button panel mirrors every
-  action in the room.
+- **Mouse / touch:** click the furniture to search it. Click an item in the inventory bar to hold it, then click where it belongs. Click the star chart, the keypad lock, or the symbol dial to look closer.
+- **Keyboard:** `H` asks for a hint (three tiers, from a nudge to the answer), `M` mutes the synthesized sound, `Esc` steps back from a close-up, digits type on the keypad, `1`–`4` select inventory items or turn dial wheels, `Enter` turns the bolt, `R` plays again after escaping.
+- Wrong codes clear themselves, a wrong dial refuses to turn, and an opened lock stays open. There is no timer pressure and no way to get stuck.
 
-## The three locks
-
-1. **Silver key** — found by winding the orrery's little planets.
-2. **Keypad** — four digits the room itself remembers.
-3. **Symbol dial** — three signs, in the order someone circled them.
+## Walkthrough
 
 <details>
-<summary>Spoiler: full walkthrough</summary>
+<summary>Spoilers — the full escape, step by step</summary>
 
-1. Click the potted fern — a brass key glints in the soil.
-2. Select the brass key, click the locked desk drawer — inside are a
-   crank handle and the archivist's note (click the note to read it).
-3. Select the crank, click the orrery — a hidden compartment opens
-   with the silver key.
-4. Select the silver key, click the top lock on the door.
-5. Click the keypad lock and enter **1847**, the survey year written
-   large on the star chart.
-6. Click the symbol dial, set **Moon · Star · Comet** (the circled
-   order on the chart), then TURN THE BOLT.
-7. Dawn leaks through the door crack — click the door and step out.
+1. Click the potted fern to take the **brass key** glinting in its leaves.
+2. With the brass key selected, click the desk **drawer**. Inside: a **crank handle** and the archivist's note.
+3. With the crank selected, click the **orrery** to wind the little planets. A **silver key** appears at its base — click the orrery again to take it.
+4. With the silver key selected, click the **SILVER KEY** lock on the door. First bolt open.
+5. Click the **KEYPAD** lock and enter the year from the star chart's title: **1847**. Second bolt open.
+6. Click the **SYMBOL DIAL** lock and set the wheels to the signs the chart circled in red, in order: **Moon · Star · Comet**, then turn the bolt. Third bolt open.
+7. Morning light leaks through the door crack. Click the **door** and step into the dawn.
 
 </details>
 
-## Layout
+## Built with
 
-| Path | What it is |
-| --- | --- |
-| `main.ts` | Entry program (Node 22, stdlib only): copies `game/` + `screenshots/` to the output dir, writes `dossier.json` |
-| `vendor/makefun-game.ts` | The make.fun kit's dossier library, copied unchanged |
-| `game/index.html` | The complete game: state, audio, room art, inventory, hotspots, panels, input, main loop |
-| `screenshots/` | Four renders of the game: the room, the silver key, the keypad, the escape |
-| `LICENSE` | MIT |
-
-## License
-
-MIT — see `LICENSE`. All art, sound, names and puzzles are original.
+Plain HTML, CSS, and JavaScript in a single file (`game/index.html`). The room, lanterns, locks, and dawn are drawn on a `<canvas>` in code; every sound is synthesized with WebAudio. `main.ts` (Node 22) copies `game/` and `screenshots/` to the output directory and writes `dossier.json` using the official make.fun kit in `vendor/makefun-game.ts`.
 
 ---
 
