@@ -1,48 +1,47 @@
-// The Lantern Archive — make.fun hand-in program (Node 22+, stdlib only).
-// Copies game/ and screenshots/ into the output directory and writes
-// dossier.json with buildDossier from vendor/makefun-game.ts.
-// Run:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-import {
-  cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync,
-} from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { buildDossier } from "./vendor/makefun-game.ts";
+// The Lantern Archive — make.fun entry program (Node 22, standard library only).
+//
+// The game itself is game/index.html: one static file a desktop browser plays
+// offline (canvas art drawn in code, synthesized sound, no network requests).
+// This program hands the entry in: it copies game/ and screenshots/ from
+// beside this file into the output directory (MAKEFUN_OUTPUT_DIR locally,
+// /output in the grader) and writes dossier.json there with the vendored
+// make.fun library — the summary the judge reads.
+//
+// Run it yourself before submitting:
+//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-const root = dirname(fileURLToPath(import.meta.url));
-const outDir = process.env.MAKEFUN_OUTPUT_DIR
-  ? join(process.cwd(), process.env.MAKEFUN_OUTPUT_DIR)
-  : join(root, "out");
-const gameDir = join(root, "game");
-const shotsDir = join(root, "screenshots");
+import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
 
-function fail(message: string): never {
-  console.error("main.ts: " + message);
-  process.exit(1);
+const here = fileURLToPath(new URL('.', import.meta.url));
+const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// The bounty's caps: at most 4 screenshots of 256 KiB each, a bounded game/
+// tree, and a 160 KiB dossier text. Passing them all means this program
+// refuses exactly what the scorer would refuse.
+const caps: DossierCaps = {
+  text_max_bytes: 163840,
+  screenshots: { max: 4, max_bytes: 262144 },
+  game_max_files: 993,
+  game_max_bytes: 50331648,
+  game_path_max_bytes: 1000,
+};
+
+mkdirSync(out, { recursive: true });
+cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
+mkdirSync(join(out, 'screenshots'), { recursive: true });
+if (existsSync(join(here, 'screenshots'))) {
+  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 }
 
-if (!existsSync(join(gameDir, "index.html"))) fail("game/index.html is missing");
-const shots = existsSync(shotsDir)
-  ? readdirSync(shotsDir).filter((f) => /\.(png|jpe?g|webp)$/i.test(f)).sort()
-  : [];
-if (shots.length < 3 || shots.length > 4) {
-  fail("screenshots/ must hold 3 or 4 screenshots, found " + shots.length);
+try {
+  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+  console.log(`dossier.json written to ${out} — The Lantern Archive is ready to hand in.`);
+} catch (err) {
+  if (!(err instanceof DossierError)) throw err;
+  // The grader keeps a run's output from you, so read refusals here, locally.
+  console.error(`main.ts: no dossier.json written: ${err.message}`);
+  process.exitCode = 1;
 }
-for (const shot of shots) {
-  const bytes = statSync(join(shotsDir, shot)).size;
-  if (bytes > 256 * 1024) fail("screenshot " + shot + " is over 256 KiB (" + bytes + " bytes)");
-}
-
-rmSync(outDir, { recursive: true, force: true });
-mkdirSync(outDir, { recursive: true });
-cpSync(gameDir, join(outDir, "game"), { recursive: true });
-cpSync(shotsDir, join(outDir, "screenshots"), { recursive: true });
-
-const dossier = buildDossier({
-  gameDir,
-  screenshotsDir: shotsDir,
-  title: "The Lantern Archive",
-});
-writeFileSync(join(outDir, "dossier.json"), JSON.stringify(dossier, null, 2) + "\n");
-console.log("Wrote " + join(outDir, "dossier.json") +
-  " (game/ + " + shots.length + " screenshots copied)");
